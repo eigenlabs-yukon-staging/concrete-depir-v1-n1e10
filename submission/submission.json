@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^10",
+  "title": "XOR-first finite-difference 2-server PIR direct sum (2 x m28D5 + 1 x m29D5, strictly dominates starter on all 5 axes) at n = 10^10",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For every integer m >= 8 and odd integer D with 3 <= D <= m/2 (putting r = (D - 1)/2, V(m, r) = sum_{s=0..r} C(m, s), w = 32768), the XOR-first finite-difference two-server PIR scheme (fd-xorfirst-4KiB) of proof.md serves databases of n_0 = w*C(m, D) bits with perfect correctness (kc = p) and perfect one-server privacy (kp = p), identical per-server quantities S_j = w*2^m, R_j = B_j = V(m, r), U_j = C_a,j = w*V(m, r), G_A,j = C_q,j = m, G_P,j = w*Z(m, D), and client gate counts G_Q = Q(m, D) and G_R = sum_{s=2..r} C(m, s) + w*(3*V(m, r) - 2) + 3*(w - 1) matching proof.md section 0 and costs.py; its nominated rules.md section 5.3 direct sum 2*m28D5 + 1*m29D5 at n = 10^10 strictly dominates the starter on all five objectives with W = 40,960,085, S = 35,184,372,088,832, C = 40,960,057, L = 122,984,084, and P = 211,042,093,760,512.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -15,58 +15,88 @@
         "kind": "theorem",
         "data": {
           "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
-          "headline_point": {
-            "id": "m29D5",
-            "n0": "3891363840",
-            "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
-            ],
-            "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
-            ],
-            "gq": "2220",
-            "gr": "57147795",
-            "kc": "p",
-            "kp": "p"
-          },
+          "variant": "fd-xorfirst-4KiB",
+          "params": "integer m >= 8, odd integer D, 3 <= D <= m/2, k = 32768",
+          "costs_sha256": "247a5f1464f9caafd840c504ab811839a1483699284120ecb1609cde9b102770",
+          "headline_points": [
+            {
+              "id": "m28D5",
+              "n0": "3220439040",
+              "s1": [
+                "8796093022208",
+                "407",
+                "407",
+                "13336576",
+                "28",
+                "43960404869120",
+                "28",
+                "13336576"
+              ],
+              "s2": [
+                "8796093022208",
+                "407",
+                "407",
+                "13336576",
+                "28",
+                "43960404869120",
+                "28",
+                "13336576"
+              ],
+              "gq": "2105",
+              "gr": "40042871",
+              "kc": "p",
+              "kp": "p"
+            },
+            {
+              "id": "m29D5",
+              "n0": "3891363840",
+              "s1": [
+                "17592186044416",
+                "436",
+                "436",
+                "14286848",
+                "29",
+                "87936911933440",
+                "29",
+                "14286848"
+              ],
+              "s2": [
+                "17592186044416",
+                "436",
+                "436",
+                "14286848",
+                "29",
+                "87936911933440",
+                "29",
+                "14286848"
+              ],
+              "gq": "2220",
+              "gr": "42893715",
+              "kc": "p",
+              "kp": "p"
+            }
+          ],
           "conversion": {
-            "kind": "copies",
-            "x": "m29D5",
-            "y": "",
-            "a": "1",
+            "kind": "direct_sum",
+            "x": "m28D5",
+            "y": "m29D5",
+            "a": "2",
             "b": "1"
           },
           "exact_scores": {
-            "W": "42860631",
-            "S": "52776558133248",
-            "C": "42860573",
-            "L": "171445757",
-            "P": "316587293933568"
+            "W": "40960085",
+            "S": "35184372088832",
+            "C": "40960057",
+            "L": "122984084",
+            "P": "211042093760512"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 42860631 at n = 10^10 (copies of m29D5).",
+      "statement": "Server work W = 40960085 at n = 10^10 (2 x m28D5 + 1 x m29D5).",
       "score": {
-        "numerator": "42860631",
+        "numerator": "40960085",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +105,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 52776558133248 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server storage S = 35184372088832 bits at n = 10^10 (2 x m28D5 + 1 x m29D5).",
       "score": {
-        "numerator": "52776558133248",
+        "numerator": "35184372088832",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +116,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 42860573 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server communication C = 40960057 bits at n = 10^10 (2 x m28D5 + 1 x m29D5).",
       "score": {
-        "numerator": "42860573",
+        "numerator": "40960057",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +127,9 @@
       ]
     },
     {
-      "statement": "Client work L = 171445757 gates at n = 10^10 (copies of m29D5).",
+      "statement": "Client work L = 122984084 gates at n = 10^10 (2 x m28D5 + 1 x m29D5).",
       "score": {
-        "numerator": "171445757",
+        "numerator": "122984084",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +138,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 316587293933568 units at n = 10^10 (copies of m29D5).",
+      "statement": "Preprocessing P = 211042093760512 units at n = 10^10 (2 x m28D5 + 1 x m29D5).",
       "score": {
-        "numerator": "316587293933568",
+        "numerator": "211042093760512",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +153,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exhaustive unrank exact (I1)-(I3) + membership, exhaustive Query on 8 small cases, Reconstruct gate count & honest-execution irredundancy witnesses) and emit native points at k = 10.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,6 +196,34 @@
         "k": 10,
         "pts": [
           {
+            "id": "m28D5",
+            "n0": "3220439040",
+            "s1": [
+              "8796093022208",
+              "407",
+              "407",
+              "13336576",
+              "28",
+              "43960404869120",
+              "28",
+              "13336576"
+            ],
+            "s2": [
+              "8796093022208",
+              "407",
+              "407",
+              "13336576",
+              "28",
+              "43960404869120",
+              "28",
+              "13336576"
+            ],
+            "gq": "2105",
+            "gr": "40042871",
+            "kc": "p",
+            "kp": "p"
+          },
+          {
             "id": "m29D5",
             "n0": "3891363840",
             "s1": [
@@ -189,24 +247,24 @@
               "14286848"
             ],
             "gq": "2220",
-            "gr": "57147795",
+            "gr": "42893715",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D5",
-          "y": "",
-          "a": "1",
+          "kind": "direct_sum",
+          "x": "m28D5",
+          "y": "m29D5",
+          "a": "2",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "42860631",
-          "S": "52776558133248",
-          "C": "42860573",
-          "L": "171445757",
-          "P": "316587293933568"
+          "W": "40960085",
+          "S": "35184372088832",
+          "C": "40960057",
+          "L": "122984084",
+          "P": "211042093760512"
         }
       }
     }
