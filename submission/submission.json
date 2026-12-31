@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^10",
+  "title": "Split-database half-storage two-server PIR (S = P = 5e9) at n = 10^10",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For every integer n0 >= 2, putting S1 = ceil(n0/2), S2 = floor(n0/2), R1 = ceil(S1/w), R2 = ceil(S2/w) (w = 32768), the split-database half-storage two-server PIR scheme of proof.md is perfectly correct and perfectly private, with zero preprocessing (G_P,j = 0), zero queries (C_q,j = 0, G_Q = 0), zero server answer gates (G_A,j = 0), exact per-server quantities (S_j, R_j, B_j = R_j, U_j = S_j, C_a,j = S_j), and exact client reconstruction gates G_R = 3*(n0 - 1) matching proof.md section 0 and costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e10",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "split-database",
+          "variant": "split-db-half-storage",
+          "params": "integer n0 >= 2",
+          "costs_sha256": "3952d83575c38ee63fa8dddb480d7f519f63f6d88192464c6158456338b91113",
           "headline_point": {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "split_10000000000",
+            "n0": "10000000000",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "5000000000",
+              "152588",
+              "152588",
+              "5000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "5000000000",
+              "152588",
+              "152588",
+              "5000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "0",
+            "gr": "29999999997",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m29D5",
+            "kind": "pad",
+            "x": "split_10000000000",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "42860631",
-            "S": "52776558133248",
-            "C": "42860573",
-            "L": "171445757",
-            "P": "316587293933568"
+            "W": "5000003584",
+            "S": "5000000000",
+            "C": "5000000000",
+            "L": "29999999997",
+            "P": "5000000000"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 42860631 at n = 10^10 (copies of m29D5).",
+      "statement": "Server work W = 5000003584 at n = 10^10 (split_10000000000).",
       "score": {
-        "numerator": "42860631",
+        "numerator": "5000003584",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 52776558133248 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server storage S = 5000000000 bits at n = 10^10 (split_10000000000).",
       "score": {
-        "numerator": "52776558133248",
+        "numerator": "5000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 42860573 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server communication C = 5000000000 bits at n = 10^10 (split_10000000000).",
       "score": {
-        "numerator": "42860573",
+        "numerator": "5000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 171445757 gates at n = 10^10 (copies of m29D5).",
+      "statement": "Client work L = 29999999997 gates at n = 10^10 (split_10000000000).",
       "score": {
-        "numerator": "171445757",
+        "numerator": "29999999997",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 316587293933568 units at n = 10^10 (copies of m29D5).",
+      "statement": "Preprocessing P = 5000000000 units at n = 10^10 (split_10000000000).",
       "score": {
-        "numerator": "316587293933568",
+        "numerator": "5000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exhaustive M(n0, 1) verification for n0 = 2..12) and emit split_10000000000 at k = 10.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 10,
         "pts": [
           {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "split_10000000000",
+            "n0": "10000000000",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "5000000000",
+              "152588",
+              "152588",
+              "5000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "5000000000",
+              "152588",
+              "152588",
+              "5000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "0",
+            "gr": "29999999997",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D5",
+          "kind": "pad",
+          "x": "split_10000000000",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "42860631",
-          "S": "52776558133248",
-          "C": "42860573",
-          "L": "171445757",
-          "P": "316587293933568"
+          "W": "5000003584",
+          "S": "5000000000",
+          "C": "5000000000",
+          "L": "29999999997",
+          "P": "5000000000"
         }
       }
     }
