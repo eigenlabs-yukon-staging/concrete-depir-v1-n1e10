@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^10",
+  "title": "2D-tiled K_6^(3) Woodruff-Yekhanin PIR (wy-tile-3d, W*C = 4.19e13, W*L = 1.25e14) at n = 10^10",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For every integers t >= 3 and s >= 0 with t + s >= 13 (putting m = 2^t, b = 2^s, eb = 4*m*b, r_blk = 2^(t+s-13) >= 1, w = 32768) and every chunk partition G = (g_0, ..., g_{K-1}) of m (g_c >= 1, sum(G) = m, Q_G = sum_c 2^{g_c}), the 2D-tiled K_6^(3) block-partitioned degree-3 Woodruff-Yekhanin two-server PIR scheme (wy-tile-3d) of proof.md serves databases of n_0 = 20*m^3*b bits with perfect correctness (eps_c = 0) and perfect one-server privacy (eps_p = 0), identical per-server quantities S_j = 15*Q_G^2*eb, R_j = B_j = 15*K^2*r_blk, U_j = 15*K^2*eb, G_A,j = 6*(10*K^2 - 1)*m*b, G_P,j = 15*((Q_G - K)^2 - m^2)*eb, C_q,j = 6*m, C_a,j = 6*m*b, and client gate counts G_Q = 87 + 15*t + 6*GDec(t) + 6*m and G_R = 18*m*b + 2*b - 3 matching proof.md section 0 and costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e10",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "wy-tiled-block-3",
+          "variant": "wy-tile-3d",
+          "params": "integers t >= 3, s >= 0 with t + s >= 13 (m = 2^t, b = 2^s), chunk partition G of m",
+          "costs_sha256": "95bec510e61aa2fdb6e7f235144b813ceaddda84fd7b0ccf6a9f644998b70de0",
           "headline_point": {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "k6_t8s5_24x9_5x8",
+            "n0": "10737418240",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "90484223508480",
+              "12615",
+              "12615",
+              "413368320",
+              "413319168",
+              "90065625907200",
+              "1536",
+              "49152"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "90484223508480",
+              "12615",
+              "12615",
+              "413368320",
+              "413319168",
+              "90065625907200",
+              "1536",
+              "49152"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "3579",
+            "gr": "147517",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m29D5",
+            "kind": "pad",
+            "x": "k6_t8s5_24x9_5x8",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "42860631",
-            "S": "52776558133248",
-            "C": "42860573",
-            "L": "171445757",
-            "P": "316587293933568"
+            "W": "826687488",
+            "S": "90484223508480",
+            "C": "50688",
+            "L": "151096",
+            "P": "180549849415680"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 42860631 at n = 10^10 (copies of m29D5).",
+      "statement": "Server work W = 826687488 at n = 10^10 (k6_t8s5_24x9_5x8 padded).",
       "score": {
-        "numerator": "42860631",
+        "numerator": "826687488",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 52776558133248 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server storage S = 90484223508480 bits at n = 10^10 (k6_t8s5_24x9_5x8 padded).",
       "score": {
-        "numerator": "52776558133248",
+        "numerator": "90484223508480",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 42860573 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server communication C = 50688 bits at n = 10^10 (k6_t8s5_24x9_5x8 padded).",
       "score": {
-        "numerator": "42860573",
+        "numerator": "50688",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 171445757 gates at n = 10^10 (copies of m29D5).",
+      "statement": "Client work L = 151096 gates at n = 10^10 (k6_t8s5_24x9_5x8 padded).",
       "score": {
-        "numerator": "171445757",
+        "numerator": "151096",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 316587293933568 units at n = 10^10 (copies of m29D5).",
+      "statement": "Preprocessing P = 180549849415680 units at n = 10^10 (k6_t8s5_24x9_5x8 padded).",
       "score": {
-        "numerator": "316587293933568",
+        "numerator": "180549849415680",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exact Query gate count t=2..8, exhaustive Query_ind(t=2) functional + global kind-3 wire-replacement check, tile Preprocess exact counts, Reconstruct exact counts, and E2E non-uniform tiled PIR) and emit native points at k = 10.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 10,
         "pts": [
           {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "k6_t8s5_24x9_5x8",
+            "n0": "10737418240",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "90484223508480",
+              "12615",
+              "12615",
+              "413368320",
+              "413319168",
+              "90065625907200",
+              "1536",
+              "49152"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "90484223508480",
+              "12615",
+              "12615",
+              "413368320",
+              "413319168",
+              "90065625907200",
+              "1536",
+              "49152"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "3579",
+            "gr": "147517",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D5",
+          "kind": "pad",
+          "x": "k6_t8s5_24x9_5x8",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "42860631",
-          "S": "52776558133248",
-          "C": "42860573",
-          "L": "171445757",
-          "P": "316587293933568"
+          "W": "826687488",
+          "S": "90484223508480",
+          "C": "50688",
+          "L": "151096",
+          "P": "180549849415680"
         }
       }
     }
