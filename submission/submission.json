@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^10",
+  "title": "Cyclic-orbit complete K_32^(3) Woodruff-Yekhanin 2-server PIR (wy-kb3-cyclic, p5_t7) at n = 10^10",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For every odd integer p >= 5 and integer t >= 1 (putting B = 2^p, L_blk = 2^t, H = C(B, 3), m = B*L_blk, n_0 = H*L_blk^3, w = 32768), the cyclic-orbit complete K_B^(3) Woodruff-Yekhanin two-server PIR scheme (wy-kb3-cyclic) of proof.md serves databases of n_0 bits with perfect correctness (kc = p) and perfect one-server privacy (kp = p), identical per-server quantities S_j = n_0, R_j = B_j = ceil(n_0/w), U_j = n_0, G_A,j = 4*n_0 + 4*C(B - 1, 2)*L_blk^2 - m, G_P,j = 0, C_q,j = C_a,j = m, and client gate counts G_Q = U_cyclic(p) + 2*B + (4*B + 2)*t + B*GDec(t) + m (where U_cyclic(p) is the exact gate count of the zero-NOT cyclic 3-subset unranker build_cyclic_unrank3_into(p) in costs.py) and G_R = 3*m - 1 matching proof.md section 0 and costs.py; its headline point p5_t7 (p = 5, t = 7, B = 32, L_blk = 128, pad) at n = 10^10 achieves W = 52,039,839,744, S = P = 10,401,873,920, C = 8,192, and L = 22,922 (C*L = 187,777,024).",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e10",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "woodruff-yekhanin",
+          "variant": "wy-kb3-cyclic",
+          "params": "odd integer p >= 5 (B = 2^p), integer t >= 1 (L_blk = 2^t)",
+          "costs_sha256": "a0c93964f9f115bbe85fde0e153621a4a86cb467be945a0fb7466fdd00ec0001",
           "headline_point": {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "p5_t7",
+            "n0": "10401873920",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10401873920",
+              "317440",
+              "317440",
+              "10401873920",
+              "41637965824",
+              "0",
+              "4096",
+              "4096"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10401873920",
+              "317440",
+              "317440",
+              "10401873920",
+              "41637965824",
+              "0",
+              "4096",
+              "4096"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "10635",
+            "gr": "12287",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m29D5",
+            "kind": "pad",
+            "x": "p5_t7",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "42860631",
-            "S": "52776558133248",
-            "C": "42860573",
-            "L": "171445757",
-            "P": "316587293933568"
+            "W": "52039839744",
+            "S": "10401873920",
+            "C": "8192",
+            "L": "22922",
+            "P": "10401873920"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 42860631 at n = 10^10 (copies of m29D5).",
+      "statement": "Server work W = 52039839744 at n = 10^10 (p5_t7 padded).",
       "score": {
-        "numerator": "42860631",
+        "numerator": "52039839744",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 52776558133248 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server storage S = 10401873920 bits at n = 10^10 (p5_t7 padded).",
       "score": {
-        "numerator": "52776558133248",
+        "numerator": "10401873920",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 42860573 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server communication C = 8192 bits at n = 10^10 (p5_t7 padded).",
       "score": {
-        "numerator": "42860573",
+        "numerator": "8192",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 171445757 gates at n = 10^10 (copies of m29D5).",
+      "statement": "Client work L = 22922 gates at n = 10^10 (p5_t7 padded).",
       "score": {
-        "numerator": "171445757",
+        "numerator": "22922",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 316587293933568 units at n = 10^10 (copies of m29D5).",
+      "statement": "Preprocessing P = 10401873920 units at n = 10^10 (p5_t7 padded).",
       "score": {
-        "numerator": "316587293933568",
+        "numerator": "10401873920",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exhaustive p=5 cyclic bijection + 0 global ODCs on all 4,960 triples, exhaustive p=7 orbits, exhaustive Query_cyclic(5, 1) functional + 0 ODCs on all 39,680 indices, global GDec(1..7) ODC, Answer + E2E PIR + global Reconstruct kind-3 on (5, 1), and headline p5_t7 verification) and emit native point at k = 10.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 10,
         "pts": [
           {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "p5_t7",
+            "n0": "10401873920",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10401873920",
+              "317440",
+              "317440",
+              "10401873920",
+              "41637965824",
+              "0",
+              "4096",
+              "4096"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10401873920",
+              "317440",
+              "317440",
+              "10401873920",
+              "41637965824",
+              "0",
+              "4096",
+              "4096"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "10635",
+            "gr": "12287",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D5",
+          "kind": "pad",
+          "x": "p5_t7",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "42860631",
-          "S": "52776558133248",
-          "C": "42860573",
-          "L": "171445757",
-          "P": "316587293933568"
+          "W": "52039839744",
+          "S": "10401873920",
+          "C": "8192",
+          "L": "22922",
+          "P": "10401873920"
         }
       }
     }
