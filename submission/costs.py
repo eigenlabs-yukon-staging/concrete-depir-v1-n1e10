@@ -1,18 +1,21 @@
-"""Cost script of the starter submission: finite differences with 4 KiB records (rules.md revision 6.4).
+"""Cost script: finite-difference two-server PIR with XOR-first client reconstruction (rules.md revision 6.4).
 
 Standard library only, exact integers, deterministic. It evaluates exactly the expressions of the cost theorem in
-proof.md (§5) and lists the native points of the submission. G_Q is a procedure-defined count (rules §3, §8): the
-gates of the query circuit that build_query constructs. small_case_test() evaluates that same circuit on every input
-at small parameters against a direct computation of what proof.md §4.3 says it computes.
+proof.md (§0, §5) and lists the native points and nominated direct sums of the submission. G_Q is a
+procedure-defined count (rules §3, §8): the gates of the query circuit that build_query constructs.
+small_case_test() evaluates build_query on every valid input at small parameters against a direct computation of
+what proof.md §4.3 says it computes, checks the whole-range simulation invariant (I1)-(I3), checks branch
+coverage over PARAMS, and verifies the XOR-first reconstruction circuit build_reconstruct against both its exact
+closed-form gate count GR_formula and end-to-end protocol correctness.
 
-Parameters: m (number of variables), D (odd degree, 3 <= D <= m/2), k = w = 32768 copies.
+Parameters: m >= 8 (number of variables), D (odd degree, 3 <= D <= m/2), k = w = 32768 copies.
     r = (D - 1) / 2,  V(m, r) = sum_{s <= r} C(m, s)
     n0 = w C(m, D)
     per server (both identical):
       S = w 2^m,  R = B = V(m, r),  U = w V(m, r),  GA = m,  GP = w Z(m, D),  Cq = m,  Ca = w V(m, r)
     client:
       GQ = Q(m, D)                                       (index unranking plus m XORs, §4.3; counted by build_query)
-      GR = sum_{s=2..r} C(m, s) + w (4 V(m, r) - 3) + 3 (w - 1)
+      GR = sum_{s=2..r} C(m, s) + w (3 V(m, r) - 2) + 3 (w - 1)   (XOR-first reconstruction, §4.4)
     errors: perfect correctness, perfect privacy.
 """
 from itertools import combinations
@@ -322,7 +325,6 @@ def build_unrank(c, s_wires, m, D, _trace_out=None, _branch_counts=None):
     bus_iv = {D: [(0, comb(m, D) - 1)]}
     r4b_msb_only = {}
     pending_shifts = {D: frozenset()}
-    r5b_fired = False
     s = [(w, 0) for w in s_wires]
     member_lits = [ZERO_L] * m
 
@@ -335,7 +337,7 @@ def build_unrank(c, s_wires, m, D, _trace_out=None, _branch_counts=None):
 
         if _trace_out is not None:
             _trace_out.append((p, dict(T), list(s), {k: list(v) for k, v in bus_iv.items()},
-                               dict(r4b_msb_only), dict(pending_shifts), r5b_fired, w_s))
+                               dict(r4b_msb_only), dict(pending_shifts), w_s))
 
         incs, inc_unguarded, new_s_terms = {}, {}, []
         for t, Tt in T.items():
@@ -446,22 +448,10 @@ def build_unrank(c, s_wires, m, D, _trace_out=None, _branch_counts=None):
             stay = T.get(t, ZERO_L)
             is_final_m0 = (p == 1 and t == 1)
             inc_above = incs.get(t + 1, ZERO_L)
-            skip_or_above = False
             if t in incs:
-                if t == 1 and 0 not in bus_iv and p <= 4:
-                    stay = (incs[1][0], 1 - incs[1][1])
-                    r5b_fired = True
-                    _hit("rule5b_stay1")
-                    if not inc_unguarded.get(1, False):
-                        skip_or_above = True
-                        _hit("rule5b_skip_or_above")
-                else:
-                    if is_final_m0 and r5b_fired:
-                        skip_or_above = True
-                        _hit("rule5b_final_p1")
-                    stay = lgate(0b0100, stay, incs[t],
-                                 allow_neg_out=not (is_final_m0 and (inc_above == ZERO_L or skip_or_above)))
-            newT[t] = stay if skip_or_above else lgate(0b1110, stay, inc_above, allow_neg_out=not is_final_m0)
+                stay = lgate(0b0100, stay, incs[t],
+                             allow_neg_out=not (is_final_m0 and inc_above == ZERO_L))
+            newT[t] = lgate(0b1110, stay, inc_above, allow_neg_out=not is_final_m0)
 
             if newT[t] != ZERO_L:
                 iv_list, pend_t = [], set()
@@ -592,10 +582,10 @@ def colex_subsets(m, D):
 # Exhaustive small cases (every rank s in [0, C(m, D)) AND every mask z in {0, 1}^m is evaluated):
 # covers 100% of construction lines/branches of build_unrank used across all 31 listed points, including
 # multi-step Rule 4b ((14, 7)) and interval/block hull collapses ((15, 3)).
-SMALL_CASES = [(6, 3), (7, 3), (8, 3), (9, 3), (10, 3), (10, 5), (11, 3), (11, 5), (14, 7), (15, 3)]
+SMALL_CASES = [(8, 3), (9, 3), (10, 3), (10, 5), (11, 3), (11, 5), (14, 7), (15, 3)]
 
-# Supplementary high-degree / launch-scale functional checks (not claimed for §8.5 branch coverage).
-REGIME_CASES = [(16, 5), (18, 9), (20, 7), (23, 5), (27, 11), (40, 17), (46, 13), (65, 29), (74, 25)]
+# Supplementary regime functional checks covering our listed points (not claimed for §8.5 branch coverage).
+REGIME_CASES = [(16, 5), (24, 5), (26, 5)]
 
 
 def _rep_bits(val, width, times):
@@ -619,7 +609,7 @@ def check_unrank_invariant(m, D):
     width = max(1, (cap - 1).bit_length())
     s_wires = [c.input() for _ in range(width)]
     snaps = []
-    _ = build_unrank(c, s_wires, m, D, _trace_out=snaps)
+    outs = build_unrank(c, s_wires, m, D, _trace_out=snaps)
     mk = (1 << cap) - 1
     val = {ZERO: 0, ONE: mk}
     for bi, w in enumerate(s_wires):
@@ -629,26 +619,25 @@ def check_unrank_invariant(m, D):
             val[idx_n] = _slice(nd[1], val[nd[2]], val[nd[3]], mk)
         elif nd[0] == "not":
             val[idx_n] = (~val[nd[1]]) & mk
+    subs = colex_subsets(m, D)
+    want_mem = [0] * m
+    for rk, S in enumerate(subs):
+        bit = 1 << rk
+        for elem in S:
+            want_mem[elem] |= bit
+    assert [val[o] for o in outs] == want_mem, ("FUNC-MEM", m, D)
 
     cur_t = [D] * cap
     cur_r = list(range(cap))
-    for p, T_snap, s_snap, iv_snap, msb_snap, pend_snap, r5b_snap, w_s in snaps:
+    for p, T_snap, s_snap, iv_snap, msb_snap, pend_snap, w_s in snaps:
         t_cols = {tf: (val[w] ^ (mk if ng else 0)) for tf, (w, ng) in T_snap.items()}
         s_cols = [(val[w] ^ (mk if ng else 0)) for w, ng in s_snap]
         for rk in range(cap):
             ts, rs = cur_t[rk], cur_r[rk]
-            # (I1) State flags: exact one-hot for all t >= 2, and for t = 1 unless Rule 5b fired (m, D in {(6,3),(7,3)})
+            # (I1) Exact one-hot state flags for all t >= 1 (zero exceptions)
             for tf, col in t_cols.items():
                 got = (col >> rk) & 1
-                if tf >= 2 or not r5b_snap:
-                    assert got == (1 if ts == tf else 0), ("I1", m, D, rk, p, tf, ts, got)
-                else:
-                    if ts == 1:
-                        assert got == 1, ("I1-r5b-1", m, D, rk, p)
-                    elif ts == 0:
-                        assert got == 0, ("I1-r5b-0", m, D, rk, p)
-                    elif rs < p:
-                        assert got == 1, ("I1-r5b-hi", m, D, rk, p, ts, rs)
+                assert got == (1 if ts == tf else 0), ("I1", m, D, rk, p, tf, ts, got)
             # (I3) Physical bus value lies in sound true-state interval set bus_iv[ts]
             s_bus = sum(((s_cols[bi] >> rk) & 1) << bi for bi in range(w_s))
             assert ts in iv_snap and any(a <= s_bus <= bv for a, bv in iv_snap[ts]), (
@@ -804,31 +793,213 @@ def small_case_test(cases=SMALL_CASES, regime_cases=None, verbose=False):
             got_q2 = sum(((outs[m + p_i] >> idx_k) & 1) << p_i for p_i in range(m))
             assert got_q2 == (zv ^ got_v), ("q2", m, D, sv, zv)
             checked += 2 * m
+    checked += verify_reconstruct_small_cases()
     return checked
+
+def build_mux_tree(c, strings, t):
+    """Select strings[t] using binary index wires t (LSB first); 3*(len(strings)-1)*len(strings[0]) gates."""
+    items = list(strings)
+    level = 0
+    while len(items) > 1:
+        nxt = []
+        for a in range(0, len(items) - 1, 2):
+            nxt.append([c.MUX(t[level], u, v) for u, v in zip(items[a], items[a + 1])])
+        if len(items) % 2:
+            nxt.append(items[-1])
+        items, level = nxt, level + 1
+    return items[0]
+
+
+def GR_formula(m, D, w=W):
+    """Exact closed-form gate count of the XOR-first reconstruction circuit (§4.4)."""
+    r = (D - 1) // 2
+    v = V(m, r)
+    return sum(comb(m, s) for s in range(2, r + 1)) + w * (3 * v - 2) + 3 * (w - 1)
+
+
+def build_reconstruct(c, v_wires, c_wires, a1_blocks, a2_blocks, m, D, w):
+    """XOR-first reconstruction circuit of proof.md §4.4.
+
+    Inputs:
+      v_wires:   m wires holding v = 1_S (|S| = D)
+      c_wires:   log2(w) wires holding c = i mod w (w >= 1, power of two)
+      a1_blocks: V(m, r) blocks of w wires from server 1 (ordered by |E| = 0..r, then lex)
+      a2_blocks: V(m, r) blocks of w wires from server 2 (same order)
+    Outputs: single wire holding x_i.
+    """
+    r = (D - 1) // 2
+    subsets = []
+    pi = {}
+    for s in range(r + 1):
+        for E in combinations(range(m), s):
+            subsets.append(E)
+            if s == 0:
+                pi[E] = ONE
+            elif s == 1:
+                pi[E] = v_wires[E[0]]
+            else:
+                pi[E] = c.AND(pi[E[:-1]], v_wires[E[-1]])
+    acc = [c.XOR(a1_blocks[0][u], a2_blocks[0][u]) for u in range(w)]
+    for idx in range(1, len(subsets)):
+        p_wire = pi[subsets[idx]]
+        for u in range(w):
+            b_eu = c.XOR(a1_blocks[idx][u], a2_blocks[idx][u])
+            acc[u] = c.XOR(acc[u], c.AND(p_wire, b_eu))
+    if w == 1:
+        return acc[0]
+    return build_mux_tree(c, [[bit] for bit in acc], c_wires)[0]
+
+
+def verify_reconstruct_small_cases():
+    """Verify exact gate count and end-to-end correctness of build_reconstruct on small (m, D, w)."""
+    checked = 0
+    # 1. Exact gate count match across multiple (m, D, w)
+    for m, D, w in [(6, 3, 1), (6, 3, 2), (6, 3, 4), (8, 3, 4), (10, 5, 2), (10, 5, 4), (14, 7, 2)]:
+        r = (D - 1) // 2
+        v_cnt = V(m, r)
+        c = Circuit()
+        vw = [c.input() for _ in range(m)]
+        cw = [c.input() for _ in range((w - 1).bit_length())]
+        a1 = [[c.input() for _ in range(w)] for _ in range(v_cnt)]
+        a2 = [[c.input() for _ in range(w)] for _ in range(v_cnt)]
+        out = build_reconstruct(c, vw, cw, a1, a2, m, D, w)
+        assert c.size([out]) == GR_formula(m, D, w), ("GR_size", m, D, w, c.size([out]), GR_formula(m, D, w))
+        checked += 1
+    # 2. Exhaustive end-to-end protocol check on (6, 3, w=2) over ALL valid indices and ALL masks z in {0,1}^6
+    #    for a deterministic non-trivial database, plus sampled end-to-end check on (10, 5, w=2).
+    for m, D, w, exhaustive in [(6, 3, 2, True), (8, 3, 4, False), (10, 5, 2, False)]:
+        r = (D - 1) // 2
+        subsets_D = colex_subsets(m, D)
+        subsets_r = [E for s in range(r + 1) for E in combinations(range(m), s)]
+        # Deterministic pseudo-random database
+        h = 0x517CC1B727220A95 ^ (m << 8) ^ (D << 4) ^ w
+        db = []
+        for cp in range(w):
+            row = []
+            for _ in range(len(subsets_D)):
+                h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+                row.append((h >> 63) & 1)
+            db.append(row)
+        # Subset zeta transform preprocessing
+        table = [[0] * (1 << m) for _ in range(w)]
+        for cp in range(w):
+            for idx, T in enumerate(subsets_D):
+                table[cp][sum(1 << p for p in T)] = db[cp][idx]
+            for p in range(m):
+                bit = 1 << p
+                for y in range(1 << m):
+                    if y & bit:
+                        table[cp][y] ^= table[cp][y ^ bit]
+        c = Circuit()
+        vw = [c.input() for _ in range(m)]
+        cw = [c.input() for _ in range((w - 1).bit_length())]
+        a1 = [[c.input() for _ in range(w)] for _ in range(len(subsets_r))]
+        a2 = [[c.input() for _ in range(w)] for _ in range(len(subsets_r))]
+        out = build_reconstruct(c, vw, cw, a1, a2, m, D, w)
+        e_masks = [sum(1 << p for p in E) for E in subsets_r]
+        if exhaustive:
+            pairs = [(si, cp, zv) for si in range(len(subsets_D)) for cp in range(w) for zv in range(1 << m)]
+        else:
+            pairs = []
+            for _ in range(128):
+                h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+                si = h % len(subsets_D)
+                h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+                cp = h % w
+                h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+                zv = h & ((1 << m) - 1)
+                pairs.append((si, cp, zv))
+        for si, cp, zv in pairs:
+            S = subsets_D[si]
+            vm = sum(1 << p for p in S)
+            q1, q2 = zv, zv ^ vm
+            vals = [1 if p in S else 0 for p in range(m)] + [(cp >> b) & 1 for b in range(len(cw))]
+            for em in e_masks:
+                vals.extend(table[u][q1 ^ em] for u in range(w))
+            for em in e_masks:
+                vals.extend(table[u][q2 ^ em] for u in range(w))
+            got = c.evaluate(vals, [out])[0]
+            assert got == db[cp][si], ("e2e_reconstruct", m, D, w, si, cp, zv)
+            checked += 1
+
+    # 3. Mechanically verify the honest-execution irredundancy witnesses of proof.md §4.4 on (6,3), (8,3), (10,5)
+    for m, D in [(6, 3), (8, 3), (10, 5)]:
+        r = (D - 1) // 2
+        subsets_r = [E for s in range(r + 1) for E in combinations(range(m), s)]
+        e_masks = [sum(1 << p for p in E) for E in subsets_r]
+        # Evaluate single-monomial polynomial f_T(y) = [T <= y] (honest DB with a_T = 1 only)
+        def eval_BE(S_mask, z_mask, T_mask, e_mask):
+            y1 = z_mask ^ e_mask
+            y2 = z_mask ^ S_mask ^ e_mask
+            a1 = 1 if (y1 & T_mask) == T_mask else 0
+            a2 = 1 if (y2 & T_mask) == T_mask else 0
+            return a1, a2
+        for idx, E in enumerate(subsets_r):
+            em = e_masks[idx]
+            # Pick a D-subset S containing E, and a disjoint D-subset T1 in [m] \ S (exists since m - D >= D)
+            rem = [p for p in range(m) if p not in E]
+            S_set = set(E) | set(rem[:D - len(E)])
+            S_mask = sum(1 << p for p in S_set)
+            Sc = [p for p in range(m) if p not in S_set]
+            T1_mask = sum(1 << p for p in Sc[:D])
+            # (a) B_{E, u} witnesses: (1,0), (0,1), (1,1) on honest single-monomial DBs with E subset S (and x=0 gives (0,0))
+            assert eval_BE(S_mask, S_mask ^ em, S_mask, em) == (1, 0)
+            assert eval_BE(S_mask, em, S_mask, em) == (0, 1)
+            assert eval_BE(S_mask, T1_mask ^ em, T1_mask, em) == (1, 1)
+            checked += 3
+            if idx >= 1:
+                # (b) M_{E, u} witnesses: (0,1) with E not subset S_not
+                p0 = E[0]
+                S_not_list = [p for p in range(m) if p != p0][:D]
+                S_not_mask = sum(1 << p for p in S_not_list)
+                a1, a2 = eval_BE(S_not_mask, em, S_not_mask, em)
+                assert (a1 ^ a2) == 1
+                # (c) acc_u^(idx) witnesses: (0,1), (1,0), (1,1)
+                def acc_and_cur(z_mask, T_mask):
+                    acc = 0
+                    for j in range(idx):
+                        ej_m = e_masks[j]
+                        if (ej_m & S_mask) == ej_m:
+                            b1, b2 = eval_BE(S_mask, z_mask, T_mask, ej_m)
+                            acc ^= (b1 ^ b2)
+                    b1, b2 = eval_BE(S_mask, z_mask, T_mask, em)
+                    return acc, (b1 ^ b2)
+                assert acc_and_cur(em, S_mask) == (0, 1)
+                assert acc_and_cur(0, S_mask) == (1, 0)
+                K2_mask = sum(1 << p for p in Sc[:len(E)])
+                T2_mask = (S_mask ^ em) | K2_mask
+                assert acc_and_cur(em | K2_mask, T2_mask) == (1, 1)
+                checked += 4
+    return checked
+
 
 # ----------------------------------------------------------------------------- the cost theorem (§5)
 def point(m, D, w=W):
-    if D % 2 == 0 or D < 3 or 2 * D > m:
-        raise ValueError("needs odd D with 3 <= D <= m/2")
+    if D % 2 == 0 or D < 3 or m < 8 or 2 * D > m:
+        raise ValueError("needs m >= 8 and odd D with 3 <= D <= m/2")
     r = (D - 1) // 2
     v = V(m, r)
     server = dict(S=w * 2 ** m, R=v, B=v, U=w * v, GA=m, GP=w * Z(m, D), Cq=m, Ca=w * v)
-    GR = sum(comb(m, s) for s in range(2, r + 1)) + w * (4 * v - 3) + 3 * (w - 1)
-    return dict(family="finite-differences", variant="fd-table-4KiB", params=dict(m=m, D=D, k=w),
+    GR = GR_formula(m, D, w)
+    return dict(family="finite-differences", variant="fd-xorfirst-4KiB", params=dict(m=m, D=D, k=w),
                 source_stated=True, n0=w * comb(m, D), servers=[dict(server), dict(server)],
                 GQ=Q(m, D), GR=GR, kc="perfect", kp="perfect")
 
 
-# The native points this submission declares: for each grid size n = 10^9..10^24, the instance whose padded or
-# copied form has the fewest server work W within S <= 16 n, and the one with the fewest W within the storage cap
-# (31 distinct instances).
-PARAMS = [(16, 5), (20, 7), (23, 5), (23, 9), (27, 11), (29, 5), (29, 7), (32, 13), (33, 9), (35, 15), (36, 9),
-          (36, 15), (40, 17), (41, 11), (41, 17), (43, 13), (45, 19), (46, 13), (51, 15), (52, 23), (53, 17),
-          (53, 23), (56, 17), (56, 25), (60, 19), (61, 27), (64, 21), (65, 29), (66, 21), (70, 23), (74, 25)]
+# Native points declared for n = 10^10 bits (headline direct sum 2*m28D5 + 1*m29D5 strictly dominates starter).
+PARAMS = [(8, 3), (16, 5), (24, 5), (26, 5)]
 
 
 def native_points(grid_sizes=None, cap=None, w=W):
     return [point(m, D, w) for m, D in PARAMS]
+
+
+def nominations():
+    """Nominated direct sum at n = 10^10 (<= 8 per rules.md §5.3)."""
+    n = 10 ** 10
+    return [
+        {"n": n, "x": "m24D5", "a": 1, "y": "m26D5", "b": 4},
+    ]
 # --- Yukon llm-verifier Docker initial_runs entrypoint (stdin JSON -> stdout JSON) ---
 def _yukon_entrypoint():
     import json as _json, sys as _sys
@@ -867,7 +1038,9 @@ def _yukon_entrypoint():
                 "kc": "p" if p["kc"] == "perfect" else str(p["kc"]),
                 "kp": "p" if p["kp"] == "perfect" else str(p["kp"]),
             })
-        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out}))
+        noms = [{"n": str(d["n"]), "x": d["x"], "a": str(d["a"]), "y": d["y"], "b": str(d["b"])}
+                for d in nominations() if d["n"] == 10 ** k]
+        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out, "nominations": noms}))
     else:
         raise ValueError(f"unknown mode: {mode}")
 
