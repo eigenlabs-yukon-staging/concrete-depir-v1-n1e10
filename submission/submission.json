@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^10",
+  "title": "Even-Dimension Half-Space-Plus-Overflow FD + K_3 Triangle Direct-Sum PIR (fd-halfspace-even, 4 x m14D7 + 97150 x tri_q0_k128) at n = 10^10",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "Theorem 1 (fd-halfspace-even): for every odd integer D >= 5 (putting m = 2*D, r = (D - 1)/2, w = 32768, M_even(D) = 2^(m - 1) + C(m - 1, D), Z_even(D) = D*(2^(m - 1) - C(m - 1, D))), the even-dimension half-space-plus-overflow finite-difference two-server PIR scheme of proof.md serves n_0 = w*C(m, D) bits with perfect correctness (kc = p) and perfect privacy (kp = p), identical per-server quantities S_j = w*M_even(D), R_j = B_j = V(m, r), U_j = C_a,j = w*V(m, r), G_A,j = A_even(D), G_P,j = w*Z_even(D), C_q,j = m, and client gate counts G_Q = Q_even(D) and G_R = sum_{s=2..r} C(m, s) + 2*Pyr_even(D) + 2*(V(m, r) - 1) + w*(4*V(m, r) - 1) + 3*(w - 1). Theorem 2 (tri-xor): for every integer q >= 0 (M = 2^q, B = M*w) and even k >= 128, the K_3 triangle pair-singleton PIR scheme of proof.md serves n_0 = 3*B bits with perfect correctness (kc = p) and exact privacy error 2^-k (kp = k), S_1 = S_2 = 3*B, R_j = B_j = M, U_j = C_a,j = B, G_A,j = 0, G_P,1 = 3*B, G_P,2 = 0, C_q,j = 2, G_Q = 5*k + 9, G_R = 5*B - 3, matching proof.md section 0 and costs.py; their direct sum 4 x m14D7 + 97,150 x tri_q0_k128 at n = 10^10 achieves W = 3,245,271,492, S = 10,848,894,976, C = 3,245,015,056, L = 16,163,752,729, and P = 26,340,884,480.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,89 @@
         "size": "1e10",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
-          "headline_point": {
-            "id": "m29D5",
-            "n0": "3891363840",
-            "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
-            ],
-            "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
-            ],
-            "gq": "2220",
-            "gr": "57147795",
-            "kc": "p",
-            "kp": "p"
-          },
+          "family": "halfspace-tri-direct-sum",
+          "variant": "fd-halfspace-even",
+          "params": "odd integer D >= 5 (m = 2*D, w = 32768); integer q >= 0, even k >= 128",
+          "costs_sha256": "67bc1cc688bde93191fb57d620b4701fb3fbaa9badcd63728f7ba0d7b0492858",
+          "headline_points": [
+            {
+              "id": "m14D7",
+              "n0": "112459776",
+              "s1": [
+                "324665344",
+                "470",
+                "470",
+                "15400960",
+                "64113",
+                "1485438976",
+                "14",
+                "15400960"
+              ],
+              "s2": [
+                "324665344",
+                "470",
+                "470",
+                "15400960",
+                "64113",
+                "1485438976",
+                "14",
+                "15400960"
+              ],
+              "gq": "631",
+              "gr": "61673780",
+              "kc": "p",
+              "kp": "p"
+            },
+            {
+              "id": "tri_q0_k128",
+              "n0": "98304",
+              "s1": [
+                "98304",
+                "1",
+                "1",
+                "32768",
+                "0",
+                "98304",
+                "2",
+                "32768"
+              ],
+              "s2": [
+                "98304",
+                "1",
+                "1",
+                "32768",
+                "0",
+                "0",
+                "2",
+                "32768"
+              ],
+              "gq": "649",
+              "gr": "163837",
+              "kc": "p",
+              "kp": "128"
+            }
+          ],
           "conversion": {
-            "kind": "copies",
-            "x": "m29D5",
-            "y": "",
-            "a": "1",
-            "b": "1"
+            "kind": "direct_sum",
+            "x": "m14D7",
+            "y": "tri_q0_k128",
+            "a": "4",
+            "b": "97150"
           },
           "exact_scores": {
-            "W": "42860631",
-            "S": "52776558133248",
-            "C": "42860573",
-            "L": "171445757",
-            "P": "316587293933568"
+            "W": "3245271492",
+            "S": "10848894976",
+            "C": "3245015056",
+            "L": "16163752729",
+            "P": "26340884480"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 42860631 at n = 10^10 (copies of m29D5).",
+      "statement": "Server work W = 3245271492 at n = 10^10 (4 x m14D7 + 97150 x tri_q0_k128).",
       "score": {
-        "numerator": "42860631",
+        "numerator": "3245271492",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +105,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 52776558133248 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server storage S = 10848894976 bits at n = 10^10 (4 x m14D7 + 97150 x tri_q0_k128).",
       "score": {
-        "numerator": "52776558133248",
+        "numerator": "10848894976",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +116,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 42860573 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server communication C = 3245015056 bits at n = 10^10 (4 x m14D7 + 97150 x tri_q0_k128).",
       "score": {
-        "numerator": "42860573",
+        "numerator": "3245015056",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +127,9 @@
       ]
     },
     {
-      "statement": "Client work L = 171445757 gates at n = 10^10 (copies of m29D5).",
+      "statement": "Client work L = 16163752729 gates at n = 10^10 (4 x m14D7 + 97150 x tri_q0_k128).",
       "score": {
-        "numerator": "171445757",
+        "numerator": "16163752729",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +138,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 316587293933568 units at n = 10^10 (copies of m29D5).",
+      "statement": "Preprocessing P = 26340884480 units at n = 10^10 (4 x m14D7 + 97150 x tri_q0_k128).",
       "score": {
-        "numerator": "316587293933568",
+        "numerator": "26340884480",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +153,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (whole-range unrank (I1)-(I3) and EXHAUSTIVE functional+ODC Query_even checks on D=5,7, Preprocess(5) and storage bijection checks on D=5,7, EXHAUSTIVE Answer_even(5) [57,344 evals] and production Answer_even(7) [7,700,480 evals] functional checks plus ODC checks, E2E 2-server PIR on D=5, Pyr_even(7), tri-xor exhaustive tests, and 100% branch coverage) and emit native points and direct-sum nomination at k = 10.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +196,75 @@
         "k": 10,
         "pts": [
           {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "m14D7",
+            "n0": "112459776",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "324665344",
+              "470",
+              "470",
+              "15400960",
+              "64113",
+              "1485438976",
+              "14",
+              "15400960"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "324665344",
+              "470",
+              "470",
+              "15400960",
+              "64113",
+              "1485438976",
+              "14",
+              "15400960"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "631",
+            "gr": "61673780",
             "kc": "p",
             "kp": "p"
+          },
+          {
+            "id": "tri_q0_k128",
+            "n0": "98304",
+            "s1": [
+              "98304",
+              "1",
+              "1",
+              "32768",
+              "0",
+              "98304",
+              "2",
+              "32768"
+            ],
+            "s2": [
+              "98304",
+              "1",
+              "1",
+              "32768",
+              "0",
+              "0",
+              "2",
+              "32768"
+            ],
+            "gq": "649",
+            "gr": "163837",
+            "kc": "p",
+            "kp": "128"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D5",
-          "y": "",
-          "a": "1",
-          "b": "1"
+          "kind": "direct_sum",
+          "x": "m14D7",
+          "y": "tri_q0_k128",
+          "a": "4",
+          "b": "97150"
         },
         "claimed_scores": {
-          "W": "42860631",
-          "S": "52776558133248",
-          "C": "42860573",
-          "L": "171445757",
-          "P": "316587293933568"
+          "W": "3245271492",
+          "S": "10848894976",
+          "C": "3245015056",
+          "L": "16163752729",
+          "P": "26340884480"
         }
       }
     }
