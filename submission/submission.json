@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^10",
+  "title": "Anchored block partitions at 10^10 bits",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For each tuple in POINTS with b=15, the protocol has perfect correctness and perfect one-server privacy. All native quantities are the exact closed forms of that theorem at block width 32768.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e10",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "translated-partitions",
+          "variant": "anchored translations with raw corrections",
+          "params": "All tuples (k,t,a) in POINTS of costs.py, n=10^k and n0=t*2^(15+a). The first tuple supplies the checker instance.",
+          "costs_sha256": "964be3480201d1c7590c47f1c0eb94693c086758facbee7aed6385a6019d6e96",
           "headline_point": {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "rows10",
+            "n0": "10032775168",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10032775168",
+              "306176",
+              "306176",
+              "10032775168",
+              "10016003325",
+              "0",
+              "5373",
+              "16777216"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10032775168",
+              "598",
+              "598",
+              "19595264",
+              "0",
+              "0",
+              "5382",
+              "19595264"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "22711",
+            "gr": "72812111",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m29D5",
+            "kind": "pad",
+            "x": "rows10",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "42860631",
-            "S": "52776558133248",
-            "C": "42860573",
-            "L": "171445757",
-            "P": "316587293933568"
+            "W": "20048778493",
+            "S": "10032775168",
+            "C": "19600646",
+            "L": "72834822",
+            "P": "10032775168"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 42860631 at n = 10^10 (copies of m29D5).",
+      "statement": "W = 20048778493 at n = 10^10 for rows10.",
       "score": {
-        "numerator": "42860631",
+        "numerator": "20048778493",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 52776558133248 bits at n = 10^10 (copies of m29D5).",
+      "statement": "S = 10032775168 at n = 10^10 for rows10.",
       "score": {
-        "numerator": "52776558133248",
+        "numerator": "10032775168",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 42860573 bits at n = 10^10 (copies of m29D5).",
+      "statement": "C = 19600646 at n = 10^10 for rows10.",
       "score": {
-        "numerator": "42860573",
+        "numerator": "19600646",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 171445757 gates at n = 10^10 (copies of m29D5).",
+      "statement": "L = 72834822 at n = 10^10 for rows10.",
       "score": {
-        "numerator": "171445757",
+        "numerator": "72834822",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 316587293933568 units at n = 10^10 (copies of m29D5).",
+      "statement": "P = 10032775168 at n = 10^10 for rows10.",
       "score": {
-        "numerator": "316587293933568",
+        "numerator": "10032775168",
         "denominator": "1"
       },
       "evidence": [
@@ -121,40 +121,32 @@
   ],
   "experiments": [
     {
-      "id": "run_costs",
+      "id": "verify_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Evaluate all listed native costs and test the circuits and substitutions on small cases.",
       "input_schema": {
         "type": "object",
         "properties": {
           "mode": {
             "type": "string",
-            "maxLength": 32,
             "enum": [
-              "small_case_test",
-              "size"
-            ]
-          },
-          "k": {
-            "type": "integer",
-            "minimum": 9,
-            "maximum": 24
+              "size",
+              "small_case_test"
+            ],
+            "maxLength": 24
           }
         },
         "required": [
-          "mode",
-          "k"
+          "mode"
         ],
         "additionalProperties": false
       },
       "initial_inputs": [
         {
-          "mode": "small_case_test",
-          "k": 10
+          "mode": "size"
         },
         {
-          "mode": "size",
-          "k": 10
+          "mode": "small_case_test"
         }
       ]
     }
@@ -166,47 +158,47 @@
         "k": 10,
         "pts": [
           {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "rows10",
+            "n0": "10032775168",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10032775168",
+              "306176",
+              "306176",
+              "10032775168",
+              "10016003325",
+              "0",
+              "5373",
+              "16777216"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "10032775168",
+              "598",
+              "598",
+              "19595264",
+              "0",
+              "0",
+              "5382",
+              "19595264"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "22711",
+            "gr": "72812111",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D5",
+          "kind": "pad",
+          "x": "rows10",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "42860631",
-          "S": "52776558133248",
-          "C": "42860573",
-          "L": "171445757",
-          "P": "316587293933568"
+          "W": "20048778493",
+          "S": "10032775168",
+          "C": "19600646",
+          "L": "72834822",
+          "P": "10032775168"
         }
       }
     }
