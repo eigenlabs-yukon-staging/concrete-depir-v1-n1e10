@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^10",
+  "title": "Triangle, split and parity-4 two-server PIR with two-level one-hot client selection at n = 10^10",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "With the rules' block size w = 32768 (beta = 15; Dec(beta) below is Dec(15) = 33236): (Family A, tri-kp) for all integers T >= 1, 0 <= R <= w/2 and every even k >= 128, the triangle two-server scheme of proof.md with two-level one-hot client selection serves n_0 = 3wT + 2R bits with perfect correctness and exact one-server privacy error 2^-k (kp = k), S_1 = S_2 = 3wT + R, R_j = B_j = T + [R >= 1], U_j = C_a,j = wT + R, G_A,j = 0, G_P,1 = 3wT, G_P,2 = 0, C_q,j = 2, G_Q = D(n_0, 3w) + 4k + 7 with D the reference divider count of rules section 5 (607 at T = 101725, R = 12800, k = 128), G_R = Dec(beta) + 4wT + [R >= 1](4R - 1) + 3(T + [R >= 1] - 1) with Dec(1) = 0, Dec(b) = 2^b + Dec(ceil(b/2)) + Dec(floor(b/2)); (Family B, split-kp) for every integer R >= w, the split scheme serves n_0 = 2R bits with perfect correctness and privacy, S_j = U_j = C_a,j = R, R_j = B_j = ceil(R/w), G_A,j = G_P,j = C_q,j = G_Q = 0, G_R = Dec(beta) + 2n_0 + 2ceil(n_0/w) - 3; (Family C, par4-kp) for every integer M >= 1, the parity-split subset-XOR scheme with 4 parts per half serves n_0 = 8Mw bits with perfect correctness and privacy, S_j = 15Mw, R_j = B_j = 2M, U_j = C_a,j = 2Mw, G_A,j = 5, G_P,j = 13Mw, C_q,j = 6, G_Q = D(n_0, Mw) + 15, G_R = Dec(beta) + 8Mw + 3(2M - 1) + 4; all matching proof.md section 0 and costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e10",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "triangle-pair-singleton + split + parity-subset-xor, two-level one-hot selection",
+          "variant": "tri-kp / split-kp / par4-kp",
+          "params": "w = 32768; Family A: T >= 1, 0 <= R <= w/2, even k >= 128; Family B: R >= w; Family C: M >= 1",
+          "costs_sha256": "2be331da1ecc942c9f441cf7af96e2cfb46af30f1f5d5bf42d24b71902a8344e",
           "headline_point": {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "triKP_T101725_R12800_k128",
+            "n0": "10000000000",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "9999987200",
+              "101726",
+              "101726",
+              "3333337600",
+              "0",
+              "9999974400",
+              "2",
+              "3333337600"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "9999987200",
+              "101726",
+              "101726",
+              "3333337600",
+              "0",
+              "0",
+              "2",
+              "3333337600"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "607",
+            "gr": "13333688810",
             "kc": "p",
-            "kp": "p"
+            "kp": "128"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m29D5",
+            "kind": "pad",
+            "x": "triKP_T101725_R12800_k128",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "42860631",
-            "S": "52776558133248",
-            "C": "42860573",
-            "L": "171445757",
-            "P": "316587293933568"
+            "W": "3333357568",
+            "S": "9999987200",
+            "C": "3333337602",
+            "L": "13333689417",
+            "P": "19999961600"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 42860631 at n = 10^10 (copies of m29D5).",
+      "statement": "Server work W = 3333357568 at n = 10^10 (native point triKP_T101725_R12800_k128, n_0 = n, no conversion).",
       "score": {
-        "numerator": "42860631",
+        "numerator": "3333357568",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 52776558133248 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server storage S = 9999987200 at n = 10^10 (native point triKP_T101725_R12800_k128, n_0 = n, no conversion).",
       "score": {
-        "numerator": "52776558133248",
+        "numerator": "9999987200",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 42860573 bits at n = 10^10 (copies of m29D5).",
+      "statement": "Per-server communication C = 3333337602 at n = 10^10 (native point triKP_T101725_R12800_k128, n_0 = n, no conversion).",
       "score": {
-        "numerator": "42860573",
+        "numerator": "3333337602",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 171445757 gates at n = 10^10 (copies of m29D5).",
+      "statement": "Client work L = 13333689417 at n = 10^10 (native point triKP_T101725_R12800_k128, n_0 = n, no conversion).",
       "score": {
-        "numerator": "171445757",
+        "numerator": "13333689417",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 316587293933568 units at n = 10^10 (copies of m29D5).",
+      "statement": "Preprocessing P = 19999961600 at n = 10^10 (native point triKP_T101725_R12800_k128, n_0 = n, no conversion).",
       "score": {
-        "numerator": "316587293933568",
+        "numerator": "19999961600",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (closed forms of G_R/G_Q against the built circuits for many parameters; exhaustive end-to-end protocol runs over every index and coin string and every database (Family C: one case over all databases, others over the affine spanning set) at small beta; exact single-gate output-level ODC scan and wire-identity scan of every client gate; exact query distribution) and emit the declared native points at n = 10^10.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,147 @@
         "k": 10,
         "pts": [
           {
-            "id": "m29D5",
-            "n0": "3891363840",
+            "id": "triKP_T101725_R12800_k128",
+            "n0": "10000000000",
             "s1": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "9999987200",
+              "101726",
+              "101726",
+              "3333337600",
+              "0",
+              "9999974400",
+              "2",
+              "3333337600"
             ],
             "s2": [
-              "17592186044416",
-              "436",
-              "436",
-              "14286848",
-              "29",
-              "87936911933440",
-              "29",
-              "14286848"
+              "9999987200",
+              "101726",
+              "101726",
+              "3333337600",
+              "0",
+              "0",
+              "2",
+              "3333337600"
             ],
-            "gq": "2220",
-            "gr": "57147795",
+            "gq": "607",
+            "gr": "13333688810",
             "kc": "p",
-            "kp": "p"
+            "kp": "128"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D5",
+          "kind": "pad",
+          "x": "triKP_T101725_R12800_k128",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "42860631",
-          "S": "52776558133248",
-          "C": "42860573",
-          "L": "171445757",
-          "P": "316587293933568"
+          "W": "3333357568",
+          "S": "9999987200",
+          "C": "3333337602",
+          "L": "13333689417",
+          "P": "19999961600"
+        }
+      }
+    },
+    {
+      "check": "depir_point",
+      "inputs": {
+        "k": 10,
+        "pts": [
+          {
+            "id": "splitKP_R5000000000",
+            "n0": "10000000000",
+            "s1": [
+              "5000000000",
+              "152588",
+              "152588",
+              "5000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000"
+            ],
+            "s2": [
+              "5000000000",
+              "152588",
+              "152588",
+              "5000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000"
+            ],
+            "gq": "0",
+            "gr": "20000643585",
+            "kc": "p",
+            "kp": "p"
+          }
+        ],
+        "conversion": {
+          "kind": "pad",
+          "x": "splitKP_R5000000000",
+          "y": "",
+          "a": "1",
+          "b": "1"
+        },
+        "claimed_scores": {
+          "W": "5000003584",
+          "S": "5000000000",
+          "C": "5000000000",
+          "L": "20000643585",
+          "P": "5000000000"
+        }
+      }
+    },
+    {
+      "check": "depir_point",
+      "inputs": {
+        "k": 10,
+        "pts": [
+          {
+            "id": "par4KP_M38147",
+            "n0": "10000007168",
+            "s1": [
+              "18750013440",
+              "76294",
+              "76294",
+              "2500001792",
+              "5",
+              "16250011648",
+              "6",
+              "2500001792"
+            ],
+            "s2": [
+              "18750013440",
+              "76294",
+              "76294",
+              "2500001792",
+              "5",
+              "16250011648",
+              "6",
+              "2500001792"
+            ],
+            "gq": "199",
+            "gr": "10000269287",
+            "kc": "p",
+            "kp": "p"
+          }
+        ],
+        "conversion": {
+          "kind": "pad",
+          "x": "par4KP_M38147",
+          "y": "",
+          "a": "1",
+          "b": "1"
+        },
+        "claimed_scores": {
+          "W": "2500001797",
+          "S": "18750013440",
+          "C": "2500001798",
+          "L": "10000269486",
+          "P": "35000025088"
         }
       }
     }
